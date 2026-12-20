@@ -1,57 +1,55 @@
-# SinkSub — browser port
+# SinkSub — browser reconstruction
 
-A faithful browser port of **SinkSub for Windows** (Anders Wihlborg, 1993),
-rebuilt from the original game's own artwork. You pilot a boat on the surface,
-drop *sinkbombs* onto enemy submarines, and dodge the *floatmines* they fire up
-at you.
+A playable TypeScript/canvas reconstruction of **SinkSub for Windows v1.1**
+(Anders Wihlborg, 1993), using the original executable's graphics, sounds,
+level tables, and recovered gameplay rules.
 
-This is **not an emulator**. The game logic is reimplemented in TypeScript on an
-HTML canvas; only the *art* comes from the original — every sprite is extracted
-straight out of the 1993 16-bit Windows executable.
+The original files are in `original/`. There is no original high-level source in
+this checkout. This is a reimplementation, not an emulator; see
+[the reconstruction notes](docs/reverse-engineering/README.md) for code addresses,
+corrected assumptions, verification, and remaining differences.
 
-Built to be embedded by the [Old Games desktop](https://oldgames-desktop.pages.dev)
-shell via an `<iframe>`, and playable standalone.
+## Play
 
-## How to play
+- **Enter** or click the game to begin.
+- **← / →** changes boat speed. It coasts after release; tap the opposite arrow to brake.
+- **Z / X** or **End / Page Down** drops a bomb off the left / right hull.
+- **, / .**, numeric **1 / 3**, and **Space / ↓** are also supported.
+- **N / F2** starts a new game at any time. **P** pauses, **M** toggles sound, **F1** shows help.
+- On-screen steering and bomb buttons support mouse, keyboard, and simultaneous touch.
 
-- **← / →** — move the boat left / right (press the opposite key to brake)
-- **Z / ,** — drop a sinkbomb off the **left** side
-- **X / .** — drop a sinkbomb off the **right** side
-- **Space / ↓** — drop on the side you're heading
-- **Enter / N** — start / restart
-- **P** — pause · **M** — mute (Game menu has these too)
+Lead moving submarines: bombs sink slower than enemy mines rise. Bombs reload
+after exploding. Clear every submarine to advance; losing a life restarts the
+current level while retaining your score. Each 25,000 points earns a life (up to
+nine). The browser offers all 20 recovered level configurations; level 20 repeats.
 
-Only a limited number of sinkbombs can be in the water at once; they reload as
-they explode. Sinking a sub scores 100–3000 by its depth and speed; every 25,000
-points earns an extra life. On touch screens, tap a side to steer and bomb it.
+The game automatically pauses when its window loses focus. Press Resume or P to
+continue. It works standalone and reports its level to the Old Games iframe shell.
 
-## Develop
+## Develop and verify
 
 ```sh
 npm install
-npm run dev      # http://localhost:5180
-npm run build    # typecheck + production build to dist/
+npm run dev       # http://localhost:5180
+npm test          # recovered rules and full lifecycle regression checks
+npm run build     # TypeScript check + production build to dist/
 ```
 
-## Assets
-
-All sprites in `public/sprites/` and sound effects in `public/sounds/` are
-extracted from `original/SINKSUB.EXE` (a Windows 3.x NE binary; graphics are
-BITMAP resources with mask+color transparency, sounds are 8-bit PCM / WAV
-resources). Regenerate them with:
+Recover the machine-code evidence and exact level data with Python + Capstone:
 
 ```sh
-brew install icoutils
-pip install pillow
+python3 tools/recover-source.py
+```
+
+Regenerate the original art and sounds with icoutils and Pillow installed:
+
+```sh
 python3 tools/extract-assets.py
 ```
 
-The original shareware files are kept in `original/` for provenance and
-reproducibility. SinkSub was distributed as shareware; all rights to the
-original game and its artwork remain with its author.
+The existing Cloudflare deployment configuration remains in place. Build command:
+`npm run build`; static output: `dist`; configured Node version: 20. Local changes
+are not published until deployed or pushed through the existing deployment flow.
 
-## Deploy
-
-Deployed as its own **Cloudflare Pages** project connected to this repo
-(push `main` → auto build & deploy). Build command `npm run build`, output
-`dist`, Node `20` (`.nvmrc`).
+The original shareware files are retained for provenance. All rights to the
+original game, artwork, and sounds remain with their author.

@@ -24,12 +24,15 @@ PAIRS = {
     'boat': (101, 102),
     'boat_die0': (131, 132), 'boat_die1': (133, 134),
     'boat_die2': (135, None), 'boat_die3': (137, 138),
+    'boat_die4': (139, 140),
     'sub_l': (103, 104), 'sub_r': (111, 112), 'sub_dive': (107, 108),
     'sub2_l': (109, 110), 'sub2_r': (105, 106),
     'bomb0': (113, 114), 'bomb1': (115, 116), 'bomb2': (117, 118),
     'mine': (129, 130),
     'boom0': (121, 122), 'boom1': (123, 124), 'debris': (125, 126),
+    'blast_end': (127, 128),
     'plane0': (141, 142), 'plane1': (143, 144), 'plane2': (145, 146),
+    'banner0': (147, 148), 'banner1': (149, 150),
     'icon_bomb': (2, 3), 'text_pause': (93, 94),
 }
 BLACKKEY = {'text_over': 95, 'text_ready': 97}           # key pure black

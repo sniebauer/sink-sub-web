@@ -3,12 +3,10 @@
 // so explosions can overlap. The context is unlocked on the first user gesture
 // (browsers block audio before that).
 //
-// EVENT -> resource-number mapping is a best guess from the waveforms; tweak the
-// SOUNDS table if any are mismatched. `cap` trims a long clip (e.g. the bomb
-// whistle) so rapid events don't smear together.
+// `cap` trims the bomb whistle so rapid drops do not smear together.
 
 // EVENT -> resource mapping recovered from SINKSUB.EXE itself (each event calls
-// playWave(<id>) at 0x4bdb): 162 bomb-drop, 163 sonar ping, 164 explosion,
+// playWave(<id>) at segment 1:41db): 162 bomb-drop, 163 sonar ping, 164 explosion,
 // 165 get-ready, 166 game-over, 167 level-cleared, 169 extra-life.
 export type SoundName = 'bomb' | 'explosion' | 'levelStart' | 'levelClear' | 'extraLife' | 'gameOver' | 'ping' | 'planeHit';
 
