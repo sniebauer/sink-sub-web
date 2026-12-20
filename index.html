@@ -1,59 +1,63 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <link rel="icon" type="image/png" href="/icon.png" />
-    <title>SinkSub</title>
-    <style>
-      @font-face {
-        font-family: 'W95FA';
-        src: url('/w95fa.woff2') format('woff2');
-        font-weight: normal;
-        font-style: normal;
-      }
-      html, body {
-        margin: 0; padding: 0; height: 100%; background: #000; overflow: hidden;
-        -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
-      }
-      #app { height: 100%; display: flex; flex-direction: column; }
-      /* Game sits at the top; on touch devices the control bar takes the bottom. */
-      #stage { flex: 1 1 auto; min-height: 0; display: flex; align-items: flex-start; justify-content: center; overflow: hidden; }
-      #game { image-rendering: pixelated; max-width: 100%; max-height: 100%; width: auto; height: auto; touch-action: none; display: block; }
-
-      #controls { display: none; }
-      @media (pointer: coarse) {
-        #controls {
-          display: flex; align-items: stretch; justify-content: space-between; gap: 10px;
-          flex: 0 0 auto; padding: 10px calc(10px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));
-          background: #c0c0c0; box-shadow: inset 0 2px 0 #fff, inset 0 -1px 0 #808080;
-        }
-        .pad { display: flex; gap: 10px; }
-        .btn {
-          font-family: 'W95FA', sans-serif; color: #000; background: #c0c0c0; border: 0;
-          min-width: 68px; height: 78px; font-size: 24px; line-height: 1; cursor: pointer;
-          touch-action: none; -webkit-user-select: none; user-select: none;
-          box-shadow: inset -2px -2px 0 #808080, inset 2px 2px 0 #fff, inset -3px -3px 0 #0a0a0a, inset 3px 3px 0 #dfdfdf;
-        }
-        .btn:active { box-shadow: inset 2px 2px 0 #808080, inset -2px -2px 0 #fff, inset 3px 3px 0 #0a0a0a; }
-        .btn.fire { min-width: 92px; font-size: 14px; font-weight: bold; }
-      }
-    </style>
-  </head>
-  <body>
-    <div id="app">
-      <div id="stage"><canvas id="game" width="640" height="476"></canvas></div>
-      <div id="controls">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <link rel="icon" type="image/png" href="/icon.png" />
+  <title>SinkSub</title>
+  <style>
+    @font-face { font-family: W95FA; src: url('/w95fa.woff2') format('woff2'); }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: #000; color: #000; font-family: W95FA, Tahoma, sans-serif; }
+    body { overscroll-behavior: none; }
+    #app { height: 100%; height: 100dvh; display: grid; grid-template-rows: minmax(0, min(476px, 74.375vw)) auto; align-content: center; justify-items: center; }
+    #stage { width: 100%; min-height: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; }
+    #game { image-rendering: pixelated; max-width: 100%; max-height: 100%; width: auto; height: auto; touch-action: none; display: block; }
+    #game:focus-visible { outline: 2px solid white; outline-offset: -2px; }
+    #loading { position: absolute; background: #c0c0c0; padding: 14px; max-width: 90%; }
+    #panel { flex: 0 0 auto; width: 100%; max-width: 640px; background: #c0c0c0; padding: 6px 8px max(6px, env(safe-area-inset-bottom)); box-shadow: inset 0 1px white; }
+    #toolbar { display: flex; gap: 5px; }
+    button { font: 14px W95FA, Tahoma, sans-serif; color: #000; background: #c0c0c0; border: 0; padding: 7px 10px; min-height: 32px; cursor: pointer; touch-action: none; user-select: none; box-shadow: inset -1px -1px #000, inset 1px 1px #fff, inset -2px -2px #808080, inset 2px 2px #dfdfdf; }
+    button:active, button.held { box-shadow: inset 1px 1px #000, inset -1px -1px white, inset 2px 2px #808080; background: #b0b0b0; }
+    button:focus-visible { outline: 1px dotted black; outline-offset: -5px; }
+    #help { margin-left: auto; }
+    #controls { display: flex; justify-content: space-between; gap: 12px; padding-top: 8px; }
+    .pad { display: flex; gap: 6px; flex: 1; }
+    .pad button { flex: 1; min-width: 0; min-height: 44px; }
+    .arrow { font-family: Tahoma, sans-serif; font-size: 20px; }
+    .hint { margin: 8px 0 2px; text-align: center; font-size: 13px; line-height: 1.3; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    @media (pointer: coarse) { #toolbar button { min-height: 40px; } .pad button { min-height: 56px; } }
+    @media (max-height: 500px) { #panel { padding: 4px 8px; } #controls { padding-top: 4px; } .pad button, #toolbar button { min-height: 32px; padding: 4px; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <main id="app">
+    <div id="stage">
+      <canvas id="game" width="640" height="476" tabindex="0" aria-label="SinkSub game. Arrow keys change boat speed. Z and X drop bombs. P pauses." aria-describedby="status">SinkSub requires a browser with canvas support.</canvas>
+      <p id="loading" role="status">Loading SinkSub…</p>
+    </div>
+    <div id="panel">
+      <div id="toolbar" aria-label="Game actions">
+        <button id="new-game">New game</button>
+        <button id="pause" aria-pressed="false">Pause</button>
+        <button id="sound" aria-pressed="true">Sound on</button>
+        <button id="help">Help</button>
+      </div>
+      <div id="controls" aria-label="Boat controls">
         <div class="pad">
-          <button class="btn" id="btn-left" aria-label="Move left">◀</button>
-          <button class="btn" id="btn-right" aria-label="Move right">▶</button>
+          <button class="arrow" id="btn-left" aria-label="Steer left">←</button>
+          <button class="arrow" id="btn-right" aria-label="Steer right">→</button>
         </div>
         <div class="pad">
-          <button class="btn fire" id="btn-bl" aria-label="Bomb left">BOMB◀</button>
-          <button class="btn fire" id="btn-br" aria-label="Bomb right">▶BOMB</button>
+          <button id="btn-bl" aria-label="Bomb left">Z · Bomb left</button>
+          <button id="btn-br" aria-label="Bomb right">X · Bomb right</button>
         </div>
       </div>
+      <p class="hint">← → change speed · Tap the opposite arrow to brake · Z / X drop bombs</p>
+      <p id="status" class="sr-only" role="status" aria-live="polite"></p>
     </div>
-    <script type="module" src="/src/main.ts"></script>
-  </body>
+  </main>
+  <script type="module" src="/src/main.ts"></script>
+</body>
 </html>
