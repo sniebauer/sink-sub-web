@@ -45,11 +45,36 @@ test('submarine spawn uses both edges, all three speeds, and eight slots', () =>
     const g = fresh(seed); g.level = 20; g.startLevel();
     assert.equal(g.subs.length, 8);
     for (const s of g.subs) {
-      assert.ok(s.x <= 0 || s.x >= 640); assert.ok(s.y >= 115 && s.y <= 429);
-      sides.add(s.x <= 0); speeds.add(s.vx);
+      assert.ok(s.x <= 0 || s.x >= 576); assert.ok(s.y >= 115 && s.y <= 429);
+      sides.add(s.x <= 0); speeds.add(Math.abs(s.vx));
     }
   }
   assert.equal(sides.size, 2); assert.deepEqual([...speeds].sort(), [1, 2, 3]);
+});
+
+test('the opening wave moves immediately and keeps patrolling after repeated turns', () => {
+  for (const seed of [1, 23, 101]) {
+    const g = fresh(seed);
+    g.minesMax = 0; // Keep the same four subs alive without a level reset.
+    const lead = g.subs[0];
+    assert.ok(lead.x >= 0 && lead.x <= 576, 'first sub visible at start');
+    const patrols = g.subs.map(s => ({ s, depth: s.y, still: 0, crossings: 0 }));
+    for (let step = 0; step < 2400; step++) {
+      const previous = g.subs.map(s => s.x);
+      tick(g);
+      for (const [i, patrol] of patrols.entries()) {
+        const { s } = patrol;
+        const dx = s.x - previous[i];
+        if (!step && !i) assert.ok(dx, 'first sub moves on the first tick');
+        assert.equal(s.y, patrol.depth);
+        assert.ok(Math.abs(dx) <= 3, 'no teleporting');
+        patrol.still = dx ? 0 : patrol.still + 1;
+        assert.ok(patrol.still <= 15, 'turn must finish within five poses');
+        if ((previous[i] < 288) !== (s.x < 288)) patrol.crossings++;
+      }
+    }
+    for (const patrol of patrols) assert.ok(patrol.crossings >= 3);
+  }
 });
 
 test('right and left turn traces use all five frames without changing depth', () => {

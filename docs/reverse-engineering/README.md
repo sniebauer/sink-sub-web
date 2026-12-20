@@ -45,6 +45,9 @@ The assembly includes unrelocated import calls; `0:ffff` is not their runtime ta
   are 50 steps and level-clear feedback lasts 30 steps. Native ready text is
   erased by a timer while its world already runs. Pausing on blur and freezing
   modal dialogs prevent hidden-tab deaths and stuck touch controls.
+- At each round start, the browser places the first submarine just inside its
+  entry edge so movement is visible immediately. Others keep the random offshore
+  spacing. All enter facing inward and only animate a turn on the way out.
 - Random sample ranges are recovered; default browser randomness is not the
   Borland PRNG. Tests inject a seeded generator for reproducible scenarios.
 - Sky objects use separate browser arrays instead of borrowing vacant submarine

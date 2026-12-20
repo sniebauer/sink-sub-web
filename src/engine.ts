@@ -95,9 +95,12 @@ export class Simulation {
     if (this.spawned >= this.subsToClear || this.subs.length >= MAX_SUBS) return;
     // 342d: enter from either side, depth 115..429, speed 1..3.
     const left = this.rand(2) !== 0;
-    const x = left ? -this.rand(200) : WIDTH + this.rand(200);
+    const offset = this.rand(200);
+    // Show the lead sub at the boundary immediately. Stagger the others offshore.
+    const x = this.spawned === 0 ? (left ? 0 : WIDTH - 64) : (left ? -offset : WIDTH + offset);
     this.subs.push({ id: ++this.spawned, x, y: 115 + this.rand(HEIGHT - 135),
-      vx: 1 + this.rand(3), frame: 0, cursor: 2, wait: 0, delay: 0, fire: 30, exploding: 0 });
+      vx: (left ? 1 : -1) * (1 + this.rand(3)), frame: left ? 0 : 4, cursor: left ? 2 : 12,
+      wait: 0, delay: 0, fire: 30, exploding: 0 });
   }
 
   steer(side: -1 | 1) {
